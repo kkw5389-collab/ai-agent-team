@@ -2,8 +2,15 @@
 ALLOWED_ROLES = {"system", "user", "assistant"}
 
 
+# 확장 — app/chat_utils.py
+from datetime import datetime
+
 def make_message(role, content):
-    return {"role": role, "content": content}
+    return {
+        "role": role,
+        "content": content,
+        "time": datetime.now().strftime("%H:%M"),
+    }
 
 
 def add_message(conversation, role, content):
@@ -19,9 +26,27 @@ def format_history(conversation, show_system=False):
     return "\n".join(lines)
 
 
-print(f"chat_utils 모듈의 __name__: {__name__}")
 
 if __name__ == "__main__":
     test = []
     add_message(test, "user", "테스트 메시지")
     print(format_history(test))
+
+
+
+def is_vaild_message(message):
+    roles = ['system', 'user', 'assistant']
+    if message['role'] in roles and bool(message['content'].strip()):
+        return True
+    else:
+        return False
+
+
+
+def trim_history(conversation, max_messages=2):
+    system = [con for con in conversation if con['role'] == "system"]
+    others = [con for con in conversation if con['role'] != "system"]
+    return system + others[-max_messages:]
+
+
+
