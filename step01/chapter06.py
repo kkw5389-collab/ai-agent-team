@@ -94,3 +94,38 @@ questions = [
 ]
 
 print(questions)
+
+# 4-2. 변환만 하기
+print("")
+length = [len(m["content"]) for m in conversation]
+print(length)
+
+# 4-3. 하나라도 만족하는가 — any()
+print("")
+print(any(word in text for word in banned))
+
+# 4-4. 개수 세기 - 딕셔너리 + get()
+counts = {}
+for m in conversation:
+    counts[m["role"]] = counts.get(m["role"], 0) + 1
+print(counts)
+
+# 실습
+print("")
+print("실습 1")
+
+for m in conversation:
+    if m["role"] == "assistant":
+        print(f"🤖 {m["content"]}")
+
+# 실습 2
+print("")
+print("실습 2")
+
+contents = [m["role"] for m in conversation if len(m["content"]) >= 10]
+print(contents)
+
+# 실습 3
+print("")
+print("실습 3")
+print("실습 3번은 parrot.py 파일에서 진행합니다.")
