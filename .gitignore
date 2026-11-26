@@ -13,3 +13,4 @@ wheels/
 __pycache__/
 data/conversations/
 data/ai_agent.log
+.log
