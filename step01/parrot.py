@@ -1,43 +1,38 @@
-print("앵무새 챗봇입니다. '종료'를 입력하면 끝납니다.")
-conversation = []
-banned = ['주민등록번호', '비밀번호', '암호']
+from app.storage import load_conversation, save_conversation
 
-while True:
-    user_input = input("👤 ").strip()
+print("앵무새 챗봇입니다. ‘종료’를 입력하면 끝납니다.")
+#conversation = [] # 빈리스트 선언(대화저장)
+SESSION_ID = "me"
+conversation = load_conversation(SESSION_ID)
+banned = ["비밀번호", "주민번호", "계좌"]
+
+while True: # 무한반복
+# input() 사용자로부터 입력받기
+# strip() 공백제거
+# user_input변수에는 공백제거한 사용자가입력한 값이 저장
+    user_input = input("👤: ").strip()
 
     if user_input == "종료":
         print("대화를 종료합니다.")
-        break
-
+        break  # while문 종료 -> while문 밖으로 나감
     if user_input == "기록":
-        print("---------대화 기록입니다---------")
-        for mm in conversation:
-            if mm["role"] == "user":
-                print(f"👤 {mm["content"]}")
-            if mm["role"] == "assistant":
-                print(f"🤖 {mm["content"]}")
+        for m in conversation:
+            print(f"   [{m['role']}] {m['content']}")
         continue
-
-    if not user_input:
+    if any(word in user_input for word in banned):
+        print("🤖 민감한 정보는 입력하지 마세요.")
         continue
+    if not user_input:  # 사용자가 빈값을 입력했을때
+        continue  # 다음반복으로 건너띄움
 
-    is_banned = False
-
-    for ban in banned:
-        if ban in user_input:
-            print(f"(경고) '{ban}' 금칙어가 입력되었습니다.")
-            is_banned = True
-            break
-
-    if is_banned:
-        continue
-
-    conversation.append({"role": "user",
-                        "content": user_input})
+    # 종료도 아니고, 빈값도 아니면
+    # 사용자입력값을 conversation리스트에 추가
+    conversation.append({"role": "user", "content": user_input})
     reply = f"'{user_input}'라고 하셨네요."
-    conversation.append({"role": "assistant",
-                        "content": reply})
+
+    # 앵무새(assistant) 역할로 reply를 conversation리스트에 추가
+    conversation.append({"role": "assistant", "content": reply})
+    save_conversation(SESSION_ID, conversation)
     print(f"🤖 {reply}")
-   
 
 print(f"총 메시지 수: {len(conversation)}")

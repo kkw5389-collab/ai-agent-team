@@ -49,4 +49,7 @@ def trim_history(conversation, max_messages=2):
     return system + others[-max_messages:]
 
 
-
+def search_regulations(keyword, path="data/regulations.txt"):
+    with open(path, "r", encoding="utf-8") as f:
+        return [line.strip() for line in f if keyword in line]
+    
