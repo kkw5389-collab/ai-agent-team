@@ -1,3 +1,6 @@
+Message = dict[str, str]
+Conversation = list[Message]
+
 # 함수 정의
 def greet():
     print("안녕하세요. 사내 규정 도우미입니다.")
@@ -137,16 +140,16 @@ print(b)
 # 실습
 print("실습 1")
 
-def is_vaild_message(message):
+def is_valid_message(message: Message) -> bool:
     roles = ['system', 'user', 'assistant']
     if message['role'] in roles and bool(message['content'].strip()):
-        print("True")
+        return True
     else:
-        print("False")
+        return False
 
-is_vaild_message({"role":"user", "content":" "})
-is_vaild_message({"role":"bot", "content":"연차는?"})
-is_vaild_message({"role":"assistant", "content":"연차"})
+is_valid_message({"role":"user", "content":" "})
+is_valid_message({"role":"bot", "content":"연차는?"})
+is_valid_message({"role":"assistant", "content":"연차"})
 
 # 실습2
 print("")
