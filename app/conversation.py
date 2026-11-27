@@ -1,5 +1,7 @@
 # app/conversation.py
 from app.storage import load_conversation, save_conversation
+from pydantic import ValidationError
+from app.models import Message as MessageModel
 
 Message = dict[str, str]
 
@@ -18,11 +20,11 @@ class Conversation:
             self.add("system", system_prompt)
 
     def add(self, role: str, content: str) -> None:
-        if role not in self.ALLOWED_ROLES:
-            raise ConversationError(f"허용되지 않은 role: {role}")
-        if not content.strip():
-            raise ConversationError("content가 비어 있다")
-        self.messages.append({"role": role, "content": content.strip()})
+        try:
+            message = MessageModel(role=role, content=content)
+        except ValidationError as e:
+            raise ConversationError("올바르지 않은 메시지다") from e
+        self.messages.append(message.model_dump())
 
     def last(self, n: int = 2) -> list[Message]:
         return self.messages[-n:]
