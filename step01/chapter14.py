@@ -60,3 +60,78 @@ def fetch_post(post_id: int) -> dict | None:
 
 print(fetch_post(1)["id"])
 print(fetch_post(999))
+
+
+print("")
+try:
+    requests.get("http://127.0.0.1:9999", timeout=3)
+except requests.ConnectionError as e:
+    print("연결 실패:", type(e).__name__)
+
+
+# 실습
+print("")
+print("실습 기본")
+import requests
+
+url = "https://jsonplaceholder.typicode.com/users/1"
+response = requests.get(url, timeout=10)
+
+data = response.json()
+print(data["name"])
+print(data["company"]["name"])
+
+
+# 실습 확장
+print("")
+print("실습 확장")
+
+import requests
+
+url = "https://jsonplaceholder.typicode.com/todos"
+response = requests.get(url, params={"userId":1}, timeout=10)
+data = response.json()
+done = [t for t in data if t['completed']]
+print(len(data), len(done))
+
+# 실습 도전
+print("")
+print("실습 도전")
+
+import functools
+import time
+
+def retry(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        for attempt in range(1, 4):
+            try:
+                return func(*args, **kwargs)
+            except (requests.ConnectionError, requests.Timeout) as e:
+                print(f"[retry] {attempt}번째 실패: {type(e).__name__}")
+                if attempt == 3:
+                    raise
+                time.sleep(1)
+    return wrapper
+
+
+@retry
+def fetch_post(post_id: int) -> dict | None:
+    url = f"http://127.0.0.1:9999/{post_id}"
+    # try:
+    response = requests.get(url, timeout=10)
+    response.raise_for_status()             # 4xx, 5xx이면 예외를 일으킨다
+    return response.json()
+    # except requests.HTTPError as e:
+    #     print(f"HTTP 에러: {e}")
+    # except requests.Timeout:
+    #     print("응답 시간 초과")
+    # except requests.ConnectionError:
+    #     print("서버에 연결할 수 없다")
+    return None
+
+
+print(fetch_post(1)["id"])
+print(fetch_post(999))
+
+
